@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "YouTube Shorts Organizer & Learning Player",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "description": "Shorts N-times repeat & 2s auto-next, A-B loop, speed, favorites-only playback, per-video memo, music/CC/lyrics translation, ad/sponsor auto-skip, detached window, and mobile/Safari support.",
   "icons": {
     "16": "icons/icon-16.png",
@@ -16,7 +16,10 @@
       "128": "icons/icon-128.png"
     }
   },
-  "permissions": ["storage", "tabs", "declarativeNetRequest"],
+  "permissions": [
+    "storage",
+    "tabs"
+  ],
   "host_permissions": [
     "https://www.youtube.com/*",
     "https://m.youtube.com/*",
@@ -25,15 +28,6 @@
   ],
   "background": {
     "service_worker": "background/service-worker.js"
-  },
-  "declarative_net_request": {
-    "rule_resources": [
-      {
-        "id": "ad_block_rules",
-        "enabled": true,
-        "path": "rules/ad-block-rules.json"
-      }
-    ]
   },
   "content_scripts": [
     {
@@ -50,7 +44,9 @@
         "content/floating-panel.js",
         "content/content-script.js"
       ],
-      "css": ["content/floating-panel.css"]
+      "css": [
+        "content/floating-panel.css"
+      ]
     }
   ]
 }

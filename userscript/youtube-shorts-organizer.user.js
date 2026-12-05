@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         YouTube Shorts Organizer & Learning Player
 // @namespace    https://github.com/paek/youtube-shorts-organizer
-// @version      0.3.0
+// @version      0.3.2
 // @description  Shorts N-times repeat & 2s auto-next, speed, A-B loop, favorites-only playback, per-video memo, music links, and ad/sponsor auto-skip for iOS Safari, macOS Safari, and Android browsers.
 // @author       Baek Hung-Ju
 // @license      GPL-3.0
@@ -242,29 +242,52 @@
     goToNextShort();
   }
 
-  // Regular watch-page ad auto-skip (respects the same autoSkipSponsored toggle)
+  // Regular watch-page official "Skip Ad" button auto-clicker (1.2-1.8s delay,
+  // no network blocking or forced video seek so YouTube's ad-blocker warning isn't triggered)
+  let usSkipTimer = null;
+  let usLastSkipClickAt = 0;
+
   setInterval(() => {
-    if (!getSettings().autoSkipSponsored) return;
+    if (!getSettings().autoSkipSponsored) {
+      if (usSkipTimer) {
+        clearTimeout(usSkipTimer);
+        usSkipTimer = null;
+      }
+      return;
+    }
     const adPlayer = document.querySelector(
       ".html5-video-player.ad-showing, .html5-video-player.ad-interrupting"
     );
-    if (!adPlayer) return;
-    const skipBtn = document.querySelector(
-      ".ytp-skip-ad-button, .ytp-ad-skip-button-modern, .ytp-ad-skip-button"
-    );
-    if (skipBtn && skipBtn.getBoundingClientRect().width > 0) {
-      skipBtn.click();
+    if (!adPlayer) {
+      if (usSkipTimer) {
+        clearTimeout(usSkipTimer);
+        usSkipTimer = null;
+      }
       return;
     }
-    const vid = adPlayer.querySelector("video");
-    if (vid) {
-      vid.muted = true;
-      if (Number.isFinite(vid.duration) && vid.duration > 0) {
-        try {
-          vid.currentTime = vid.duration;
-        } catch (_e) {}
+    const skipBtn = document.querySelector(
+      "button.ytp-skip-ad-button, .ytp-skip-ad-button, button.ytp-ad-skip-button-modern, .ytp-ad-skip-button-modern, .ytp-ad-skip-button"
+    );
+    if (!skipBtn || skipBtn.disabled || skipBtn.getBoundingClientRect().width === 0) {
+      if (usSkipTimer) {
+        clearTimeout(usSkipTimer);
+        usSkipTimer = null;
       }
+      return;
     }
+    if (usSkipTimer || Date.now() - usLastSkipClickAt < 2500) return;
+    const delayMs = 1200 + Math.floor(Math.random() * 600);
+    usSkipTimer = setTimeout(() => {
+      usSkipTimer = null;
+      if (!getSettings().autoSkipSponsored) return;
+      const btn = document.querySelector(
+        "button.ytp-skip-ad-button, .ytp-skip-ad-button, button.ytp-ad-skip-button-modern, .ytp-ad-skip-button-modern, .ytp-ad-skip-button"
+      );
+      if (btn && btn.getBoundingClientRect().width > 0) {
+        usLastSkipClickAt = Date.now();
+        btn.click();
+      }
+    }, delayMs);
   }, 400);
 
   // Player state machine (2s post-video delay)

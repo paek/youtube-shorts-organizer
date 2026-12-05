@@ -1,30 +1,20 @@
-// In-video ad skip — regular watch-page pre-roll/mid-roll ads. This is a
-// separate concern from player-controller.js (Shorts-only repeat/A-B logic)
-// and from the sponsored-Short detection in youtube-adapter.js (organic
-// paid-promotion content). Runs on every youtube.com page.
+// Watch-page Skip Ad button auto-clicker (non-intrusive).
 //
-// WHY THIS EXISTS (2026-09-01): the declarativeNetRequest rules in
-// rules/ad-block-rules.json only block ad-decision/tracking requests
-// (doubleclick.net, youtube.com/pagead/, etc.) — they deliberately do NOT
-// touch googlevideo.com, because that's also where real video/audio content
-// is served from and blocking it would break playback entirely. Unfortunately
-// YouTube serves the actual ad video bytes through that same googlevideo.com
-// CDN specifically to defeat naive domain-based blocking, so once an ad has
-// been scheduled, network rules alone can't stop it from playing. This file
-// is the fallback: detect an ad actually showing in the player and get
-// through it as fast as possible (click Skip when available; mute + speed up
-// when not).
-//
-// NOT verified against a live youtube.com session in this environment —
-// selectors are YouTube's well-known, publicly-documented ad player class
-// names, but should be confirmed and adjusted if they don't match.
+// Why this does NOT block network requests or force-seek/fast-forward ads:
+// Network-level ad blocking (declarativeNetRequest) and forced video seeking
+// or 16x playback-rate manipulation trigger YouTube's ad-blocker warning screen.
+// Instead, this script lets ads play normally and simply clicks YouTube's own
+// official "Skip Ad" button 1.2–1.8 seconds after it becomes clickable,
+// controlled by the "광고/스폰서 자동 넘김" checkbox.
 (function () {
   const SETTINGS_KEY = "ytw_settings";
   let autoSkipEnabled = true;
 
   function loadSetting() {
     try {
+      if (!chrome || !chrome.runtime || !chrome.runtime.id) return;
       chrome.storage.local.get([SETTINGS_KEY], (result) => {
+        if (chrome.runtime.lastError) return;
         const stored = result && result[SETTINGS_KEY];
         if (stored && typeof stored.autoSkipSponsored === "boolean") {
           autoSkipEnabled = stored.autoSkipSponsored;
@@ -43,7 +33,7 @@
       const next = changes[SETTINGS_KEY].newValue;
       if (next && typeof next.autoSkipSponsored === "boolean") {
         autoSkipEnabled = next.autoSkipSponsored;
-        if (!autoSkipEnabled) restoreAfterAd();
+        if (!autoSkipEnabled) resetSkipState();
       }
     });
   } catch (_err) {
@@ -53,11 +43,13 @@
   loadSetting();
 
   const SKIP_BUTTON_SELECTORS = [
+    "button.ytp-skip-ad-button",
     ".ytp-skip-ad-button",
+    "button.ytp-ad-skip-button-modern",
     ".ytp-ad-skip-button-modern",
+    "button.ytp-ad-skip-button",
     ".ytp-ad-skip-button",
     "button[class*='skip-ad-button']",
-    ".ytp-skip-ad-button__text",
   ];
 
   const AD_SHOWING_SELECTORS = [
@@ -67,94 +59,77 @@
     "#movie_player.ad-interrupting",
   ];
 
-  const AD_OVERLAY_CLOSE_SELECTORS = [".ytp-ad-overlay-close-button"];
+  let pendingSkipTimer = null;
+  let lastClickedAt = 0;
 
-  const FAST_FORWARD_RATE = 16; // most players cap/ignore this anyway — harmless if so
-
-  let mutedByUs = false;
-  let originalRate = null;
-  let loggedThisAd = false;
+  function resetSkipState() {
+    if (pendingSkipTimer !== null) {
+      clearTimeout(pendingSkipTimer);
+      pendingSkipTimer = null;
+    }
+  }
 
   function isAdShowing() {
     return AD_SHOWING_SELECTORS.some((selector) => document.querySelector(selector));
   }
 
-  function findSkipButton() {
+  function findVisibleSkipButton() {
     for (const selector of SKIP_BUTTON_SELECTORS) {
       const btn = document.querySelector(selector);
       if (!btn) continue;
+      if (btn.disabled || btn.getAttribute("aria-disabled") === "true") continue;
+      const style = window.getComputedStyle(btn);
+      if (style.display === "none" || style.visibility === "hidden" || style.opacity === "0") {
+        continue;
+      }
       const rect = btn.getBoundingClientRect();
       if (rect.width > 0 && rect.height > 0) return btn;
     }
     return null;
   }
 
-  function findAdVideoElement() {
-    return document.querySelector("#movie_player video, .html5-video-player video");
-  }
-
-  function restoreAfterAd() {
-    const video = findAdVideoElement();
-    if (video) {
-      if (mutedByUs) {
-        video.muted = false;
-        mutedByUs = false;
-      }
-      if (originalRate !== null) {
-        video.playbackRate = originalRate;
-        originalRate = null;
-      }
-    }
-    loggedThisAd = false;
-  }
-
   function tick() {
-    if (!autoSkipEnabled) {
-      restoreAfterAd();
+    try {
+      if (!chrome || !chrome.runtime || !chrome.runtime.id) {
+        resetSkipState();
+        clearInterval(pollId);
+        return;
+      }
+    } catch (_err) {
+      resetSkipState();
+      clearInterval(pollId);
       return;
     }
 
-    if (!isAdShowing()) {
-      restoreAfterAd();
+    if (!autoSkipEnabled || !isAdShowing()) {
+      resetSkipState();
       return;
     }
 
-    if (!loggedThisAd) {
-      console.log("[YTW] ad detected on watch page");
-      loggedThisAd = true;
-    }
-
-    const skipBtn = findSkipButton();
-    if (skipBtn) {
-      console.log("[YTW] clicking ad skip button");
-      skipBtn.click();
+    const skipBtn = findVisibleSkipButton();
+    if (!skipBtn) {
+      resetSkipState();
       return;
     }
 
-    for (const selector of AD_OVERLAY_CLOSE_SELECTORS) {
-      const closeBtn = document.querySelector(selector);
-      if (closeBtn) closeBtn.click();
+    // Already scheduled or clicked very recently — wait for it to finish.
+    if (pendingSkipTimer !== null || Date.now() - lastClickedAt < 2500) {
+      return;
     }
 
-    const video = findAdVideoElement();
-    if (video) {
-      if (!video.muted) {
-        video.muted = true;
-        mutedByUs = true;
-      }
-      if (originalRate === null) originalRate = video.playbackRate;
-      if (video.playbackRate < FAST_FORWARD_RATE) {
-        video.playbackRate = FAST_FORWARD_RATE;
-      }
-      if (Number.isFinite(video.duration) && video.duration > 0 && video.currentTime < video.duration - 0.5) {
-        try {
-          video.currentTime = video.duration;
-        } catch (_err) {
-          // ignore if seek is blocked on this ad stream
-        }
-      }
-    }
+    // Wait a natural 1.2–1.8 seconds after the official Skip button becomes
+    // visible before clicking it.
+    const delayMs = 1200 + Math.floor(Math.random() * 600);
+    pendingSkipTimer = setTimeout(() => {
+      pendingSkipTimer = null;
+      if (!autoSkipEnabled || !isAdShowing()) return;
+      const currentBtn = findVisibleSkipButton();
+      if (!currentBtn) return;
+      lastClickedAt = Date.now();
+      console.log(`[YTW] clicking official Skip Ad button after ${delayMs}ms`);
+      currentBtn.click();
+    }, delayMs);
   }
 
-  setInterval(tick, 300);
+  const pollId = setInterval(tick, 400);
 })();

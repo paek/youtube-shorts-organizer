@@ -5,6 +5,12 @@ Versioning follows Semantic Versioning (`MAJOR.MINOR.PATCH`).
 
 ## [Unreleased]
 
+## [0.3.2] - 2026-12-06
+
+### Fixed
+- Removed network-level `declarativeNetRequest` ad blocking and forced ad fast-forward/seeking (`16x` / `currentTime = duration`) that triggered YouTube's ad-blocker warning screen.
+- Updated `ad-skip.js` and the mobile Userscript to let ads play normally and automatically click YouTube's official "Skip Ad" button 1.2–1.8 seconds after it becomes clickable.
+
 ## [0.3.1] - 2026-11-23
 
 ### Changed
