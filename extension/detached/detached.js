@@ -594,9 +594,25 @@
     }
   });
 
+  async function showUpdateNotice() {
+    const res = await chrome.runtime.sendMessage({ type: "YTW_GET_UPDATE" }).catch(() => null);
+    if (!res || !res.update) return;
+    const version = res.update.version;
+    $("update-open").textContent = `새 버전 ${version} 업데이트하기`;
+    $("update-open").addEventListener("click", () => {
+      chrome.runtime.sendMessage({ type: "YTW_OPEN_UPDATE" }).catch(() => {});
+    });
+    $("update-close").addEventListener("click", () => {
+      $("update").hidden = true;
+      chrome.runtime.sendMessage({ type: "YTW_DISMISS_UPDATE", version }).catch(() => {});
+    });
+    $("update").hidden = false;
+  }
+
   async function init() {
     buildStaticButtons();
     wireEvents();
+    showUpdateNotice();
     const res = await relayToTab("GET_STATE");
     if (res.ok && res.snapshot) {
       renderSnapshot(res.snapshot);

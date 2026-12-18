@@ -5,6 +5,15 @@ Versioning follows Semantic Versioning (`MAJOR.MINOR.PATCH`).
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-18
+
+### Added
+- Update notice in the panel and detached window when a newer GitHub Release exists. Checked when the Shorts panel or detached window opens, at most once every 6 hours; can be turned off on the update page.
+- Update page that installs the new version into the extension folder: it verifies the ZIP against GitHub's SHA-256, restores the old files if writing fails, then restarts the extension. Favorites, memos and settings are kept.
+
+### Changed
+- Added access to `api.github.com`, `github.com` and `release-assets.githubusercontent.com` to check for and download updates.
+
 ## [0.4.1] - 2026-12-18
 
 ### Fixed

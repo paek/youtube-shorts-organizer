@@ -92,6 +92,31 @@ body {
   margin-top: 1px;
 }
 
+.ytw-update {
+  display: flex;
+  align-items: center;
+  background: rgba(125, 183, 255, 0.16);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.ytw-update[hidden] {
+  display: none;
+}
+
+.ytw-update button {
+  background: transparent;
+  border: none;
+  color: #cfe4ff;
+  font: inherit;
+  cursor: pointer;
+  padding: 6px 10px;
+}
+
+.ytw-update-open {
+  flex: 1;
+  text-align: left;
+}
+
 .ytw-tabs {
   display: grid;
   grid-template-columns: repeat(3, 1fr);

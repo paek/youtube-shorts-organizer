@@ -36,7 +36,14 @@ YouTube Shorts를 체계적으로 반복 시청·학습·관리할 수 있는 Lo
 * *(참고: 공식 iOS Chrome과 공식 Android Chrome은 브라우저 정책상 확장·유저스크립트를 지원하지 않으므로, iOS는 Safari, Android는 Firefox/Kiwi/Lemur를 사용해 주세요.)*
 
 ### 3. 업데이트 방법
-이 방식으로 설치한 확장은 자동으로 업데이트되지 않습니다. PC에서는 다음 순서로 새 버전을 적용하세요.
+새 버전이 나오면 패널에 **새 버전 … 업데이트하기** 알림이 표시됩니다. PC Chrome / Edge, 0.5.0 이상에서는 다음 순서로 설치하세요.
+1. 알림을 누르고, 열린 페이지에서 **업데이트 설치**를 누릅니다.
+2. 처음 한 번은 확장이 설치된 폴더(`manifest.json`이 들어 있는 폴더)를 선택하고 파일 수정을 허용합니다. 폴더는 기억되지만, 브라우저가 허용 여부를 다시 물을 수 있습니다.
+3. 확장이 다시 시작되면 **YouTube 탭 새로고침**을 누릅니다.
+
+쇼츠 패널이나 독립 창을 열 때 최대 6시간에 한 번 GitHub에서 최신 버전을 확인합니다. 업데이트 페이지에서 끌 수 있습니다.
+
+**직접 업데이트하기** (0.4.1 이하에서 올릴 때, 또는 기본 설정의 Brave처럼 자동 설치가 안 되는 브라우저):
 1. **[Releases](https://github.com/paek/youtube-shorts-organizer/releases)**에서 새 ZIP을 받아 **기존 확장 폴더에 덮어쓰기**로 압축을 풉니다 (`git clone`으로 설치했다면 `git pull`).
 2. `chrome://extensions` (Edge는 `edge://extensions`)에서 **YouTube Shorts Organizer** 카드의 새로고침 버튼(`↻`)을 누르고, 버전 번호가 바뀌었는지 확인합니다.
 3. 열려 있는 YouTube 탭을 새로고침합니다.

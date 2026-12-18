@@ -41,6 +41,7 @@ YouTube Shorts Organizer & Learning Player v$Version
 - ★ 즐겨찾기 탭: 즐겨찾기만 연속재생 (랜덤/순서)
 - 🎵 음악/자막 탭: 곡 제목 번역·YouTube 원곡 듣기, CC 자막·가사 번역
   (실시간 자막 바는 기본 OFF이며 '실시간 자막 바 표시' 체크 시 활성화됩니다)
+- 업데이트: 새 버전이 나오면 패널에 알림이 표시됩니다. 설치할 때 이 폴더를 선택하므로 폴더를 옮기거나 지우지 마세요.
 
 iOS Safari / Android guide: https://github.com/paek/youtube-shorts-organizer
 License: GNU GPL v3.0 (see LICENSE)

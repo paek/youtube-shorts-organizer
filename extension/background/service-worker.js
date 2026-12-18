@@ -2,7 +2,7 @@
 // Handles cross-origin helper requests (translation & lyrics lookup) because
 // content scripts on youtube.com cannot call external APIs directly due to CORS.
 
-importScripts("trusted-click.js");
+importScripts("trusted-click.js", "update-check.js");
 
 chrome.runtime.onInstalled.addListener(() => {
   console.log("[YTW] service worker installed");

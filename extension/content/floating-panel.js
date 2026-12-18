@@ -81,6 +81,32 @@
       word-break: break-word;
     }
 
+    .ytw-update {
+      display: flex;
+      align-items: center;
+      background: rgba(125, 183, 255, 0.16);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .ytw-update[hidden],
+    .ytw-panel.ytw-collapsed .ytw-update {
+      display: none;
+    }
+
+    .ytw-update button {
+      background: transparent;
+      border: none;
+      color: #cfe4ff;
+      font: inherit;
+      cursor: pointer;
+      padding: 6px 10px;
+    }
+
+    .ytw-update-open {
+      flex: 1;
+      text-align: left;
+    }
+
     .ytw-tabs {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -579,6 +605,33 @@
 
       wireEvents();
       wireDrag();
+      showUpdateNotice();
+    }
+
+    // Asks the background worker whether a newer GitHub Release exists.
+    function showUpdateNotice() {
+      const row = q("update");
+      const send = (message, callback) => {
+        try {
+          chrome.runtime.sendMessage(message, (res) => {
+            if (!chrome.runtime.lastError && callback) callback(res);
+          });
+        } catch (_err) {
+          // The extension was reloaded; this page needs a refresh.
+        }
+      };
+      send({ type: "YTW_GET_UPDATE" }, (res) => {
+        if (!res || !res.update) return;
+        const version = res.update.version;
+        const openBtn = row.querySelector('[data-role="update-open"]');
+        openBtn.textContent = `새 버전 ${version} 업데이트하기`;
+        openBtn.addEventListener("click", () => send({ type: "YTW_OPEN_UPDATE" }));
+        row.querySelector('[data-role="update-close"]').addEventListener("click", () => {
+          row.hidden = true;
+          send({ type: "YTW_DISMISS_UPDATE", version });
+        });
+        row.hidden = false;
+      });
     }
 
     function unmount() {
@@ -607,6 +660,11 @@
             <button type="button" class="ytw-collapse-btn" data-role="detach" title="별도 창으로 분리 (브라우저 밖 이동 가능)">↗</button>
             <button type="button" class="ytw-collapse-btn" data-role="toggle" title="접기/펼치기">▾</button>
           </div>
+        </div>
+
+        <div class="ytw-update" data-role="update" hidden>
+          <button type="button" class="ytw-update-open" data-role="update-open"></button>
+          <button type="button" class="ytw-update-close" data-role="update-close" title="이 버전 알림 숨기기" aria-label="이 버전 알림 숨기기">✕</button>
         </div>
 
         <div class="ytw-tabs" data-role="tabs">

@@ -37,7 +37,14 @@ A local-first Chrome Extension (Manifest V3) & cross-browser Userscript that tur
 * *(Note: Official iOS Chrome and official Android Chrome do not support extensions or userscripts due to browser platform restrictions.)*
 
 ### 3. Updating
-The extension does not update itself when installed this way. To move to a new version on desktop:
+When a newer version is released, the panel shows **새 버전 … 업데이트하기** (update to the new version). On desktop Chrome / Edge (0.5.0 or later):
+1. Click the notice, then click **업데이트 설치** (install update) on the page that opens.
+2. The first time, choose the folder the extension is installed in (the one containing `manifest.json`) and allow file changes. The folder is remembered, but the browser may ask for permission again.
+3. When the extension has restarted, click **YouTube 탭 새로고침** (refresh YouTube tabs).
+
+The extension asks GitHub for the latest version when the Shorts panel or detached window opens, at most once every 6 hours. You can turn this off on the update page.
+
+**Updating manually** (from 0.4.1 or earlier, or if your browser can't install it, such as Brave with its default settings):
 1. Download the new ZIP from **[Releases](https://github.com/paek/youtube-shorts-organizer/releases)** and extract it **over the existing extension folder**, replacing the old files (`git clone` users: run `git pull`).
 2. Open `chrome://extensions` (or `edge://extensions`) and click the reload button (`↻`) on the **YouTube Shorts Organizer** card. Check that the new version number is shown.
 3. Refresh any open YouTube tabs.

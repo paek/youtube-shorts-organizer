@@ -25,6 +25,8 @@
 * `content/content-script.js` — 모듈 연결 및 독립 창 실시간 양방향 동기화
 * `content/ad-skip.js` — 일반 YouTube 영상의 공식 건너뛰기 버튼을 감지해 1.2~1.8초 뒤 클릭을 요청 (`autoClickSkipAd`)
 * `background/trusted-click.js` — `chrome.debugger`로 실제 마우스 클릭 전송. 포인터가 버튼 위에 있는지 확인한 뒤에만 누르고 바로 연결을 끊음
+* `background/update-check.js` — GitHub Release 새 버전 확인(최대 6시간에 한 번)과 알림
+* `update/` — 업데이트 페이지. ZIP 다운로드·SHA-256 검사 후 확장 폴더에 설치하고 재시작 (git 작업 폴더에는 설치하지 않음)
 * `rules/ad-block-rules.json` — **현재 미사용.** 0.3.2에서 네트워크 광고 차단을 제거하면서 `manifest.json`에서 더 이상 참조하지 않습니다.
 * `detached/` — 브라우저 밖 독립 팝업 창 UI (`detached.html`, `detached.css`, `detached.js`)
 * `icons/` — 16/48/128px 확장 아이콘
