@@ -1135,7 +1135,7 @@
     function renderAutoOptions(settings) {
       q("auto-advance").checked = settings.autoAdvance !== false;
       q("auto-skip-sponsored").checked = Boolean(settings.autoSkipSponsored);
-      q("auto-click-skip-ad").checked = settings.autoClickSkipAd !== false;
+      q("auto-click-skip-ad").checked = Boolean(settings.autoClickSkipAd);
     }
 
     function switchTab(tabName) {

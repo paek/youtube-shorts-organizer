@@ -2,13 +2,14 @@
 
 [English](./README.md) | [한국어 (Korean)](./README.ko.md)
 
-A local-first Chrome Extension (Manifest V3) & cross-browser Userscript that turns YouTube Shorts into a structured **learning player & organizer** — with N-times repeat, 2-second auto-advance, A-B loop, favorites-only playback, per-video memos, music/caption/lyrics translation, ad/sponsor auto-skip, and a detachable pop-out window.
+A local-first Chrome Extension (Manifest V3) & cross-browser Userscript that turns YouTube Shorts into a structured **learning player & organizer** — with N-times repeat, 2-second auto-advance, A-B loop, favorites-only playback, per-video memos, music/caption/lyrics translation, separately configurable auto-advance and ad-skip options, and a detachable pop-out window.
 
 ---
 
 ## Key Features
 
 * **Shorts Repeat & 2s Auto-Advance**: Choose `1`, `3`, `5`, `10`, or `∞` repeats. After finishing the configured count, holds briefly for **2 seconds** and automatically advances to the next Short.
+  * Auto-advance can be turned off to stop on the current Short instead.
 * **Playback Speed & A-B Loop**: Persistent `0.5x` – `2.0x` playback speed and A-B section looping for language/music study.
 * **Favorites & Favorites-Only Playback**: Independent local favorites list with **Favorites-Only continuous playback** (random shuffle or sequential).
 * **Per-Video Memos**: Save personal notes per Short (`Ctrl+Enter` quick save).
@@ -16,7 +17,7 @@ A local-first Chrome Extension (Manifest V3) & cross-browser Userscript that tur
   * Auto-detects background music titles (DOM + YouTube `/watch` official music card), translates titles inline, and opens the official full song directly on **YouTube (`▶ YT`)** or **YouTube Music (`🎵 Music`)**.
   * Extracts YouTube English/auto-generated captions (`CC`), translates the full transcript, and optionally displays a live synced bilingual subtitle bar (**disabled by default** — toggle `실시간 자막 바 표시` when needed).
   * Searches lyrics via LRCLIB and translates full lyrics inline.
-* **Three Separate Auto Options**: Independent checkboxes for Shorts auto-advance (`쇼츠 자동 다음 넘김`), sponsored Shorts skipping (`광고 쇼츠 자동 넘김`), and clicking "Skip Ad" on regular videos (`영상 광고 건너뛰기 자동 클릭`).
+* **Three Separate Auto Options**: Independent checkboxes for Shorts auto-advance (`쇼츠 자동 다음 넘김`), sponsored Shorts skipping (`광고 쇼츠 자동 넘김`), and clicking "Skip Ad" on regular videos (`영상 광고 건너뛰기 자동 클릭`). The first two are ON by default; the Skip Ad click is OFF by default.
 * **Draggable Panel & Detached Window (`↗`)**: Drag the Shadow-DOM overlay anywhere inside the browser (position saved; double-click header to reset), or pop it out into a **separate window** for multi-monitor / outside-browser control.
 * **Safari (iOS / macOS) & Mobile Browser Support**: Supports `m.youtube.com` via Safari Web Extension or the standalone Userscript ([`userscript/youtube-shorts-organizer.user.js`](./userscript/youtube-shorts-organizer.user.js)).
 
@@ -48,17 +49,19 @@ Open any YouTube Shorts page (`https://www.youtube.com/shorts/...`). The **YT Or
 * **`▾` / `▸` button**: Collapse or expand the panel.
 
 ### Tab 1 — `제어` (Player & Memo)
-* **Repeat**: Select `1`, `3`, `5`, `10`, or `∞`. With finite counts, the Short plays N times, pauses for 2 seconds at the end, and automatically advances to the next Short.
+* **Repeat**: Select `1`, `3`, `5`, `10`, or `∞`. With finite counts, the Short plays N times, then advances to the next Short after 2 seconds if `쇼츠 자동 다음 넘김` is on, or stops there if it is off. `∞` keeps repeating the same Short.
 * **Speed**: Select `0.5x` to `2x` (persisted across Shorts).
 * **A-B Loop**: Click `Set A` at the start timestamp, `Set B` at the end timestamp to loop that section, and `Clear` to cancel.
 * **Favorite (`☆` / `★`)**: Add or remove the current Short from your local favorites.
 * **Memo**: Write notes for the current Short and click **메모 저장** (or press `Ctrl+Enter`).
-* **쇼츠 자동 다음 넘김**: Uncheck to stop after the set repeat count instead of advancing to the next Short.
-* **광고 쇼츠 자동 넘김**: Check to automatically skip sponsored/in-feed ad Shorts.
-* **영상 광고 건너뛰기 자동 클릭**: Check to automatically click the "Skip Ad" button on regular YouTube videos once it appears.
+* **쇼츠 자동 다음 넘김** (Shorts auto-advance, *default ON*): Uncheck to stop after the set repeat count instead of advancing to the next Short. Pressing play again starts a new round of repeats. Unchecking during the 2-second wait cancels the move.
+* **광고 쇼츠 자동 넘김** (skip sponsored Shorts, *default ON*): Check to automatically skip sponsored/in-feed ad Shorts. Does not affect ads on regular videos.
+* **영상 광고 건너뛰기 자동 클릭** (auto-click Skip Ad, *default OFF, desktop extension only*): Check to click YouTube's official "Skip Ad" button on regular videos 1.2–1.8 seconds after it appears. Ads are not blocked or fast-forwarded, so ads without a skip button play normally.
+  * YouTube ignores script clicks, so the extension sends real mouse input through Chrome's `debugger` permission. It attaches only for the click, and Chrome briefly shows a debugging bar.
+  * It clicks only while the tab is visible and the button is not covered. Automated clicks may conflict with YouTube's terms, so enable it at your own discretion.
 
 ### Tab 2 — `★ 즐겨찾기` (Favorites)
-* **즐겨찾기만 연속재생**: Check to continuously play only your saved favorite Shorts (choose **랜덤** for shuffle or **순서** for sequential order).
+* **즐겨찾기만 연속재생**: Check to continuously play only your saved favorite Shorts (choose **랜덤** for shuffle or **순서** for sequential order). Requires `쇼츠 자동 다음 넘김` to be on.
 * Click any item in the list to jump directly to that Short, or click `✕` to remove it.
 
 ### Tab 3 — `🎵 음악/자막` (Music, Captions & Lyrics)
@@ -73,6 +76,10 @@ Open any YouTube Shorts page (`https://www.youtube.com/shorts/...`). The **YT Or
   * `가사 찾기`: Searches song lyrics via LRCLIB.
   * `전체 번역`: Translates the entire extracted caption/lyrics (or any text you paste).
   * `실시간 자막 바 표시` *(default OFF)*: Check to display a synced bilingual subtitle bar while the Short plays.
+
+### Troubleshooting
+* **New options are missing or not working after an update**: Reload the extension (↻) in `chrome://extensions`, then refresh any open YouTube tabs (`F5`).
+* **Video ads are not skipped automatically**: Make sure `영상 광고 건너뛰기 자동 클릭` is on, then check the `F12` console for `[YTW] Skip Ad click failed` and its reason. This option can be changed from the panel on a Shorts page or from the detached window.
 
 ---
 

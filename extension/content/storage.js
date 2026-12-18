@@ -16,7 +16,7 @@
     playbackRate: 1,
     autoAdvance: true, // Move to the next Short once the repeat count is used up
     autoSkipSponsored: true, // CLAUDE.md 30장 — skip detected sponsored Shorts by default (Shorts only)
-    autoClickSkipAd: true, // Click the official "Skip Ad" button on regular videos (ad-skip.js)
+    autoClickSkipAd: false, // Opt-in (uses chrome.debugger). Click the official "Skip Ad" button on regular videos (ad-skip.js)
     favoritesOnly: false, // Play only saved favorite Shorts continuously
     favoritesShuffle: true, // Randomize order when playing favorites
     showLiveCaption: false, // Hide live synced caption bar by default

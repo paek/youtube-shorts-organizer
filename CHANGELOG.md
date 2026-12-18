@@ -5,6 +5,15 @@ Versioning follows Semantic Versioning (`MAJOR.MINOR.PATCH`).
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-12-18
+
+### Fixed
+- Skip Ad auto-click on regular videos: YouTube ignores `element.click()`, so the click is now sent as real mouse input through `chrome.debugger`. It attaches only for the click and presses only after confirming the pointer is on the button.
+
+### Changed
+- Added the `debugger` permission. Chrome briefly shows a debugging bar when an ad is skipped.
+- `영상 광고 건너뛰기 자동 클릭` is now OFF by default in the extension; an already saved choice is kept.
+
 ## [0.4.0] - 2026-12-18
 
 ### Added

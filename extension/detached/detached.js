@@ -246,7 +246,7 @@
     $("favorites-order").textContent = settings.favoritesShuffle !== false ? "랜덤" : "순서";
     $("auto-advance").checked = settings.autoAdvance !== false;
     $("auto-skip-sponsored").checked = Boolean(settings.autoSkipSponsored);
-    $("auto-click-skip-ad").checked = settings.autoClickSkipAd !== false;
+    $("auto-click-skip-ad").checked = Boolean(settings.autoClickSkipAd);
     const showLive = Boolean(settings.showLiveCaption);
     $("show-live-caption").checked = showLive;
     $("live-caption").classList.toggle("ytw-visible", showLive && captionSegments.length > 0);
