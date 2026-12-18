@@ -244,7 +244,9 @@
 
     $("favorites-only").checked = Boolean(settings.favoritesOnly);
     $("favorites-order").textContent = settings.favoritesShuffle !== false ? "랜덤" : "순서";
+    $("auto-advance").checked = settings.autoAdvance !== false;
     $("auto-skip-sponsored").checked = Boolean(settings.autoSkipSponsored);
+    $("auto-click-skip-ad").checked = settings.autoClickSkipAd !== false;
     const showLive = Boolean(settings.showLiveCaption);
     $("show-live-caption").checked = showLive;
     $("live-caption").classList.toggle("ytw-visible", showLive && captionSegments.length > 0);
@@ -449,6 +451,16 @@
           ? currentSnapshot.settings.favoritesShuffle !== false
           : true;
       const res = await relayToTab("SET_FAV_SHUFFLE", { value: !currentShuffle });
+      if (res.ok && res.snapshot) renderSnapshot(res.snapshot);
+    });
+
+    $("auto-advance").addEventListener("change", async (e) => {
+      const res = await relayToTab("SET_AUTO_ADVANCE", { value: e.target.checked });
+      if (res.ok && res.snapshot) renderSnapshot(res.snapshot);
+    });
+
+    $("auto-click-skip-ad").addEventListener("change", async (e) => {
+      const res = await relayToTab("SET_AUTO_CLICK_SKIP_AD", { value: e.target.checked });
       if (res.ok && res.snapshot) renderSnapshot(res.snapshot);
     });
 

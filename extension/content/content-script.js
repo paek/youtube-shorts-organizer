@@ -200,6 +200,14 @@
     advanceToNextShort();
   });
 
+  // Single place that applies the auto-advance setting, whichever UI (in-page
+  // panel, detached window, another tab) changed it.
+  chrome.storage.onChanged.addListener((changes, area) => {
+    if (area !== "local" || !changes.ytw_settings) return;
+    const next = changes.ytw_settings.newValue;
+    controller.setAutoAdvance(!(next && next.autoAdvance === false));
+  });
+
   async function handleDetachedCommand(command, payload) {
     switch (command) {
       case "GET_STATE":
@@ -293,6 +301,22 @@
       case "SET_SHOW_LIVE_CAPTION": {
         const settings = await Storage.saveSettings({
           showLiveCaption: Boolean(payload && payload.value),
+        });
+        await panel.syncExternalState(settings);
+        return { ok: true, snapshot: await buildStateSnapshot() };
+      }
+
+      case "SET_AUTO_ADVANCE": {
+        const settings = await Storage.saveSettings({
+          autoAdvance: Boolean(payload && payload.value),
+        });
+        await panel.syncExternalState(settings);
+        return { ok: true, snapshot: await buildStateSnapshot() };
+      }
+
+      case "SET_AUTO_CLICK_SKIP_AD": {
+        const settings = await Storage.saveSettings({
+          autoClickSkipAd: Boolean(payload && payload.value),
         });
         await panel.syncExternalState(settings);
         return { ok: true, snapshot: await buildStateSnapshot() };
@@ -437,6 +461,7 @@
     detachedPendingA = null;
 
     const settings = await Storage.getSettings();
+    controller.setAutoAdvance(settings.autoAdvance !== false);
     if (trySkipSponsoredNow(videoId, settings)) {
       return;
     }

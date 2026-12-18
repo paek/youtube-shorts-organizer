@@ -625,7 +625,7 @@
           <div class="ytw-tab-pane ytw-tab-active" data-pane="player">
             <div class="ytw-section">
               <div class="ytw-section-title">
-                <span>Repeat (자동 넘김 횟수)</span>
+                <span>Repeat (반복 횟수)</span>
               </div>
               <div class="ytw-row" data-role="repeat-row"></div>
             </div>
@@ -671,8 +671,16 @@
 
             <div class="ytw-section">
               <label class="ytw-check-label">
+                <input type="checkbox" data-role="auto-advance" />
+                <span>쇼츠 자동 다음 넘김</span>
+              </label>
+              <label class="ytw-check-label">
                 <input type="checkbox" data-role="auto-skip-sponsored" />
-                <span>광고/스폰서 자동 넘김</span>
+                <span>광고 쇼츠 자동 넘김</span>
+              </label>
+              <label class="ytw-check-label">
+                <input type="checkbox" data-role="auto-click-skip-ad" />
+                <span>영상 광고 건너뛰기 자동 클릭</span>
               </label>
               <div class="ytw-sponsor-status" data-role="sponsor-status"></div>
             </div>
@@ -1111,9 +1119,23 @@
         saveCurrentMemo();
       });
 
+      q("auto-advance").addEventListener("change", async (e) => {
+        await storage.saveSettings({ autoAdvance: e.target.checked });
+      });
+
+      q("auto-click-skip-ad").addEventListener("change", async (e) => {
+        await storage.saveSettings({ autoClickSkipAd: e.target.checked });
+      });
+
       q("auto-skip-sponsored").addEventListener("change", async (e) => {
         await storage.saveSettings({ autoSkipSponsored: e.target.checked });
       });
+    }
+
+    function renderAutoOptions(settings) {
+      q("auto-advance").checked = settings.autoAdvance !== false;
+      q("auto-skip-sponsored").checked = Boolean(settings.autoSkipSponsored);
+      q("auto-click-skip-ad").checked = settings.autoClickSkipAd !== false;
     }
 
     function switchTab(tabName) {
@@ -1594,7 +1616,7 @@
         findChildByText(q("speed-row"), `${settings.playbackRate}x`)
       );
 
-      q("auto-skip-sponsored").checked = Boolean(settings.autoSkipSponsored);
+      renderAutoOptions(settings);
       q("favorites-only").checked = Boolean(settings.favoritesOnly);
       showLiveCaption = Boolean(settings.showLiveCaption);
       q("show-live-caption").checked = showLiveCaption;
@@ -1645,7 +1667,7 @@
         q("speed-row"),
         findChildByText(q("speed-row"), `${settings.playbackRate}x`)
       );
-      q("auto-skip-sponsored").checked = Boolean(settings.autoSkipSponsored);
+      renderAutoOptions(settings);
       q("favorites-only").checked = Boolean(settings.favoritesOnly);
       showLiveCaption = Boolean(settings.showLiveCaption);
       q("show-live-caption").checked = showLiveCaption;

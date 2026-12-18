@@ -16,7 +16,7 @@ A local-first Chrome Extension (Manifest V3) & cross-browser Userscript that tur
   * Auto-detects background music titles (DOM + YouTube `/watch` official music card), translates titles inline, and opens the official full song directly on **YouTube (`▶ YT`)** or **YouTube Music (`🎵 Music`)**.
   * Extracts YouTube English/auto-generated captions (`CC`), translates the full transcript, and optionally displays a live synced bilingual subtitle bar (**disabled by default** — toggle `실시간 자막 바 표시` when needed).
   * Searches lyrics via LRCLIB and translates full lyrics inline.
-* **Ad & Sponsor Auto-Skip Toggle**: Single checkbox (`광고/스폰서 자동 넘김`) to toggle automatic skipping for Shorts sponsored/in-feed ads and regular YouTube video ads.
+* **Three Separate Auto Options**: Independent checkboxes for Shorts auto-advance (`쇼츠 자동 다음 넘김`), sponsored Shorts skipping (`광고 쇼츠 자동 넘김`), and clicking "Skip Ad" on regular videos (`영상 광고 건너뛰기 자동 클릭`).
 * **Draggable Panel & Detached Window (`↗`)**: Drag the Shadow-DOM overlay anywhere inside the browser (position saved; double-click header to reset), or pop it out into a **separate window** for multi-monitor / outside-browser control.
 * **Safari (iOS / macOS) & Mobile Browser Support**: Supports `m.youtube.com` via Safari Web Extension or the standalone Userscript ([`userscript/youtube-shorts-organizer.user.js`](./userscript/youtube-shorts-organizer.user.js)).
 
@@ -53,7 +53,9 @@ Open any YouTube Shorts page (`https://www.youtube.com/shorts/...`). The **YT Or
 * **A-B Loop**: Click `Set A` at the start timestamp, `Set B` at the end timestamp to loop that section, and `Clear` to cancel.
 * **Favorite (`☆` / `★`)**: Add or remove the current Short from your local favorites.
 * **Memo**: Write notes for the current Short and click **메모 저장** (or press `Ctrl+Enter`).
-* **광고/스폰서 자동 넘김**: Check to automatically skip Shorts sponsored/in-feed ads and regular YouTube watch-page ads; uncheck to disable.
+* **쇼츠 자동 다음 넘김**: Uncheck to stop after the set repeat count instead of advancing to the next Short.
+* **광고 쇼츠 자동 넘김**: Check to automatically skip sponsored/in-feed ad Shorts.
+* **영상 광고 건너뛰기 자동 클릭**: Check to automatically click the "Skip Ad" button on regular YouTube videos once it appears.
 
 ### Tab 2 — `★ 즐겨찾기` (Favorites)
 * **즐겨찾기만 연속재생**: Check to continuously play only your saved favorite Shorts (choose **랜덤** for shuffle or **순서** for sequential order).

@@ -5,6 +5,16 @@ Versioning follows Semantic Versioning (`MAJOR.MINOR.PATCH`).
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-18
+
+### Added
+- `쇼츠 자동 다음 넘김` option (default ON). When off, a Short stops after its repeat count instead of advancing; pressing play starts a new round of repeats.
+- `영상 광고 건너뛰기 자동 클릭` option (default ON) for the "Skip Ad" button on regular videos.
+
+### Changed
+- Split the single `광고/스폰서 자동 넘김` checkbox: it is now `광고 쇼츠 자동 넘김` and affects sponsored Shorts only. Turning it off no longer disables the Skip Ad auto-click on regular videos.
+- Applied all three options to the in-page panel, detached window, and Userscript.
+
 ## [0.3.2] - 2026-12-06
 
 ### Fixed

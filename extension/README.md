@@ -23,7 +23,7 @@
 * `content/storage.js` — `chrome.storage.local` 설정·즐겨찾기·메모 저장소
 * `content/floating-panel.js` / `floating-panel.css` — Shadow DOM 격리 3탭 플로팅 UI (드래그 이동·위치 저장·창 분리)
 * `content/content-script.js` — 모듈 연결 및 독립 창 실시간 양방향 동기화
-* `content/ad-skip.js` & `rules/ad-block-rules.json` — 일반 YouTube 영상 광고 스킵(`광고/스폰서 자동 넘김` 체크박스 연동) 및 광고 도메인 차단 규칙
+* `content/ad-skip.js` & `rules/ad-block-rules.json` — 일반 YouTube 영상 광고 스킵(`영상 광고 건너뛰기 자동 클릭` 체크박스 연동) 및 광고 도메인 차단 규칙
 * `detached/` — 브라우저 밖 독립 팝업 창 UI (`detached.html`, `detached.css`, `detached.js`)
 * `icons/` — 16/48/128px 확장 아이콘
 

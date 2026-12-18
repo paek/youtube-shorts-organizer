@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         YouTube Shorts Organizer & Learning Player
 // @namespace    https://github.com/paek/youtube-shorts-organizer
-// @version      0.3.2
+// @version      0.4.0
 // @description  Shorts N-times repeat & 2s auto-next, speed, A-B loop, favorites-only playback, per-video memo, music links, and ad/sponsor auto-skip for iOS Safari, macOS Safari, and Android browsers.
 // @author       Baek Hung-Ju
 // @license      GPL-3.0
@@ -25,7 +25,9 @@
   const DEFAULT_SETTINGS = {
     repeatCount: 1,
     playbackRate: 1,
-    autoSkipSponsored: true,
+    autoAdvance: true, // next Short once the repeat count is used up
+    autoSkipSponsored: true, // sponsored Shorts only
+    autoClickSkipAd: true, // official "Skip Ad" button on regular videos
     favoritesOnly: false,
     favoritesShuffle: true,
     collapsed: window.innerWidth <= 640,
@@ -248,7 +250,7 @@
   let usLastSkipClickAt = 0;
 
   setInterval(() => {
-    if (!getSettings().autoSkipSponsored) {
+    if (!getSettings().autoClickSkipAd) {
       if (usSkipTimer) {
         clearTimeout(usSkipTimer);
         usSkipTimer = null;
@@ -279,7 +281,7 @@
     const delayMs = 1200 + Math.floor(Math.random() * 600);
     usSkipTimer = setTimeout(() => {
       usSkipTimer = null;
-      if (!getSettings().autoSkipSponsored) return;
+      if (!getSettings().autoClickSkipAd) return;
       const btn = document.querySelector(
         "button.ytp-skip-ad-button, .ytp-skip-ad-button, button.ytp-ad-skip-button-modern, .ytp-ad-skip-button-modern, .ytp-ad-skip-button"
       );
@@ -310,6 +312,24 @@
     }
   }
 
+  function scheduleAdvance() {
+    clearAdvance();
+    advanceTimer = setTimeout(() => {
+      advanceTimer = null;
+      advanceNext();
+    }, 2000);
+  }
+
+  // With auto-advance off, pressing play on the stopped video starts a fresh
+  // round of repeats.
+  function onPlaying() {
+    if (!attachedVideo || attachedVideo.paused || !exhausted || getSettings().autoAdvance) return;
+    exhausted = false;
+    repeatIndex = 0;
+    lastTime = attachedVideo.currentTime;
+    updateBadge();
+  }
+
   function triggerFinish() {
     if (!attachedVideo || exhausted) return;
     if (Date.now() - attachedAt < 800) return;
@@ -328,10 +348,7 @@
       attachedVideo.pause();
     } catch (_e) {}
     clearAdvance();
-    advanceTimer = setTimeout(() => {
-      advanceTimer = null;
-      advanceNext();
-    }, 2000);
+    if (s.autoAdvance) scheduleAdvance();
   }
 
   function onTimeUpdate() {
@@ -387,6 +404,7 @@
     if (attachedVideo) {
       attachedVideo.removeEventListener("timeupdate", onTimeUpdate);
       attachedVideo.removeEventListener("ended", onEnded);
+      attachedVideo.removeEventListener("playing", onPlaying);
       attachedVideo.removeEventListener("loadedmetadata", onMediaReset);
       attachedVideo.removeEventListener("emptied", onMediaReset);
     }
@@ -405,6 +423,7 @@
     if (s.playbackRate) v.playbackRate = s.playbackRate;
     v.addEventListener("timeupdate", onTimeUpdate);
     v.addEventListener("ended", onEnded);
+    v.addEventListener("playing", onPlaying);
     v.addEventListener("loadedmetadata", onMediaReset);
     v.addEventListener("emptied", onMediaReset);
   }
@@ -445,7 +464,9 @@
     q("fav").classList.toggle("is-fav", isFav);
     q("fav-only").checked = Boolean(s.favoritesOnly);
     q("fav-order").textContent = s.favoritesShuffle !== false ? "랜덤" : "순서";
+    q("auto-advance").checked = Boolean(s.autoAdvance);
     q("skip-ad").checked = Boolean(s.autoSkipSponsored);
+    q("click-skip-ad").checked = Boolean(s.autoClickSkipAd);
 
     if (vid && document.activeElement !== q("memo")) {
       q("memo").value = getMemo(vid);
@@ -549,7 +570,9 @@
         <div class="lbl"><span>Memo</span></div>
         <textarea data-role="memo" placeholder="메모 입력..."></textarea>
         <button data-role="memo-save">메모 저장</button>
-        <label class="chk"><input type="checkbox" data-role="skip-ad"><span>광고/스폰서 자동 넘김</span></label>
+        <label class="chk"><input type="checkbox" data-role="auto-advance"><span>쇼츠 자동 다음 넘김</span></label>
+        <label class="chk"><input type="checkbox" data-role="skip-ad"><span>광고 쇼츠 자동 넘김</span></label>
+        <label class="chk"><input type="checkbox" data-role="click-skip-ad"><span>영상 광고 건너뛰기 자동 클릭</span></label>
       </div>
     `;
     shadow.appendChild(root);
@@ -619,7 +642,13 @@
       const vid = getVideoId();
       if (vid) saveMemo(vid, q("memo").value);
     };
+    q("auto-advance").onchange = (e) => {
+      saveSettings({ autoAdvance: e.target.checked });
+      if (!e.target.checked) clearAdvance();
+      else if (attachedVideo && exhausted && attachedVideo.paused) scheduleAdvance();
+    };
     q("skip-ad").onchange = (e) => saveSettings({ autoSkipSponsored: e.target.checked });
+    q("click-skip-ad").onchange = (e) => saveSettings({ autoClickSkipAd: e.target.checked });
     q("m-tr").onclick = () => {
       const txt = q("music").value.trim();
       if (txt) window.open(`https://translate.google.com/?sl=auto&tl=ko&text=${encodeURIComponent(txt)}&op=translate`, "_blank");

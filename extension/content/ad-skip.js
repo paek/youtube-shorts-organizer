@@ -5,7 +5,8 @@
 // or 16x playback-rate manipulation trigger YouTube's ad-blocker warning screen.
 // Instead, this script lets ads play normally and simply clicks YouTube's own
 // official "Skip Ad" button 1.2–1.8 seconds after it becomes clickable,
-// controlled by the "광고/스폰서 자동 넘김" checkbox.
+// controlled by the "영상 광고 건너뛰기 자동 클릭" checkbox (autoClickSkipAd).
+// Sponsored Shorts are a separate setting (autoSkipSponsored, content-script.js).
 (function () {
   const SETTINGS_KEY = "ytw_settings";
   let autoSkipEnabled = true;
@@ -16,11 +17,7 @@
       chrome.storage.local.get([SETTINGS_KEY], (result) => {
         if (chrome.runtime.lastError) return;
         const stored = result && result[SETTINGS_KEY];
-        if (stored && typeof stored.autoSkipSponsored === "boolean") {
-          autoSkipEnabled = stored.autoSkipSponsored;
-        } else {
-          autoSkipEnabled = true;
-        }
+        autoSkipEnabled = !(stored && stored.autoClickSkipAd === false);
       });
     } catch (_err) {
       // ignore if extension context invalidated
@@ -31,10 +28,8 @@
     chrome.storage.onChanged.addListener((changes, area) => {
       if (area !== "local" || !changes[SETTINGS_KEY]) return;
       const next = changes[SETTINGS_KEY].newValue;
-      if (next && typeof next.autoSkipSponsored === "boolean") {
-        autoSkipEnabled = next.autoSkipSponsored;
-        if (!autoSkipEnabled) resetSkipState();
-      }
+      autoSkipEnabled = !(next && next.autoClickSkipAd === false);
+      if (!autoSkipEnabled) resetSkipState();
     });
   } catch (_err) {
     // ignore

@@ -20,6 +20,7 @@
     let repeatIndex = 0;
     let desiredPlaybackRate = 1;
     let exhaustedFired = false;
+    let autoAdvance = true; // false = stop on this video once repeats are used up
     let advanceTimer = null;
     let attachedAt = 0;
     let abLoop = null; // { start, end, count } | null
@@ -37,6 +38,15 @@
       }
     }
 
+    function scheduleAdvance() {
+      clearAdvanceTimer();
+      console.log(`[YTW] video finished - advancing to next Short in ${ADVANCE_DELAY_MS}ms`);
+      advanceTimer = setTimeout(() => {
+        advanceTimer = null;
+        if (typeof onRepeatsExhausted === "function") onRepeatsExhausted();
+      }, ADVANCE_DELAY_MS);
+    }
+
     function notifyRepeatsExhausted() {
       if (exhaustedFired) return;
       exhaustedFired = true;
@@ -50,11 +60,22 @@
           // ignore
         }
       }
-      console.log(`[YTW] video finished - advancing to next Short in ${ADVANCE_DELAY_MS}ms`);
-      advanceTimer = setTimeout(() => {
-        advanceTimer = null;
-        if (typeof onRepeatsExhausted === "function") onRepeatsExhausted();
-      }, ADVANCE_DELAY_MS);
+      if (autoAdvance) {
+        scheduleAdvance();
+      } else {
+        console.log("[YTW] video finished - auto-advance is off, staying on this Short");
+      }
+    }
+
+    // With auto-advance off, pressing play on the stopped video starts a fresh
+    // round of repeats instead of leaving the controller in its finished state.
+    function handlePlaying() {
+      enforcePlayerSettings();
+      if (!video || video.paused || !exhaustedFired || autoAdvance) return;
+      exhaustedFired = false;
+      repeatIndex = 0;
+      lastTime = video.currentTime;
+      emitState();
     }
 
     function handlePlaythroughComplete(fromEndedEvent) {
@@ -191,7 +212,7 @@
       }
       video.addEventListener("ended", handleEnded);
       video.addEventListener("timeupdate", handleTimeUpdate);
-      video.addEventListener("playing", enforcePlayerSettings);
+      video.addEventListener("playing", handlePlaying);
       video.addEventListener("loadedmetadata", handleMediaReset);
       video.addEventListener("emptied", handleMediaReset);
       emitState();
@@ -202,7 +223,7 @@
       if (!video) return;
       video.removeEventListener("ended", handleEnded);
       video.removeEventListener("timeupdate", handleTimeUpdate);
-      video.removeEventListener("playing", enforcePlayerSettings);
+      video.removeEventListener("playing", handlePlaying);
       video.removeEventListener("loadedmetadata", handleMediaReset);
       video.removeEventListener("emptied", handleMediaReset);
       video = null;
@@ -215,6 +236,17 @@
       clearAdvanceTimer();
       if (video) video.loop = false;
       emitState();
+    }
+
+    function setAutoAdvance(enabled) {
+      const next = Boolean(enabled);
+      if (next === autoAdvance) return;
+      autoAdvance = next;
+      if (!autoAdvance) {
+        clearAdvanceTimer(); // also cancels a pending 2-second countdown
+      } else if (video && exhaustedFired && video.paused) {
+        scheduleAdvance(); // was stopped at the end of this video
+      }
     }
 
     function setPlaybackRate(rate) {
@@ -261,6 +293,7 @@
       attachTo,
       detach,
       setRepeatCount,
+      setAutoAdvance,
       setPlaybackRate,
       setABLoop,
       clearABLoop,
