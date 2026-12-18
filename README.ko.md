@@ -35,6 +35,16 @@ YouTube Shorts를 체계적으로 반복 시청·학습·관리할 수 있는 Lo
 * **macOS / iOS 정식 Safari Web Extension 변환** 및 **Android (Firefox / Kiwi / Lemur)** 설치: 자세한 절차는 **[SAFARI_IOS_SETUP.md](./SAFARI_IOS_SETUP.md)** 를 참고하세요.
 * *(참고: 공식 iOS Chrome과 공식 Android Chrome은 브라우저 정책상 확장·유저스크립트를 지원하지 않으므로, iOS는 Safari, Android는 Firefox/Kiwi/Lemur를 사용해 주세요.)*
 
+### 3. 업데이트 방법
+이 방식으로 설치한 확장은 자동으로 업데이트되지 않습니다. PC에서는 다음 순서로 새 버전을 적용하세요.
+1. **[Releases](https://github.com/paek/youtube-shorts-organizer/releases)**에서 새 ZIP을 받아 **기존 확장 폴더에 덮어쓰기**로 압축을 풉니다 (`git clone`으로 설치했다면 `git pull`).
+2. `chrome://extensions` (Edge는 `edge://extensions`)에서 **YouTube Shorts Organizer** 카드의 새로고침 버튼(`↻`)을 누르고, 버전 번호가 바뀌었는지 확인합니다.
+3. 열려 있는 YouTube 탭을 새로고침합니다.
+
+> **같은 폴더를 계속 사용하고, 확장을 삭제하지 마세요.** 즐겨찾기·메모·설정은 설치된 확장별로 브라우저에 저장됩니다. 확장을 삭제하면 함께 지워지고, 다른 폴더에서 새로 로드하면 빈 상태로 시작합니다.
+
+Userscript는 설치된 스크립트를 최신 [`userscript/youtube-shorts-organizer.user.js`](./userscript/youtube-shorts-organizer.user.js) 내용으로 교체하면 됩니다.
+
 ---
 
 ## 사용 방법

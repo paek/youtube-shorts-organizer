@@ -36,6 +36,16 @@ A local-first Chrome Extension (Manifest V3) & cross-browser Userscript that tur
 * **macOS / iOS Native Safari Web Extension** & **Android (Firefox / Kiwi / Lemur)**: See the full step-by-step guide in **[SAFARI_IOS_SETUP.md](./SAFARI_IOS_SETUP.md)**.
 * *(Note: Official iOS Chrome and official Android Chrome do not support extensions or userscripts due to browser platform restrictions.)*
 
+### 3. Updating
+The extension does not update itself when installed this way. To move to a new version on desktop:
+1. Download the new ZIP from **[Releases](https://github.com/paek/youtube-shorts-organizer/releases)** and extract it **over the existing extension folder**, replacing the old files (`git clone` users: run `git pull`).
+2. Open `chrome://extensions` (or `edge://extensions`) and click the reload button (`↻`) on the **YouTube Shorts Organizer** card. Check that the new version number is shown.
+3. Refresh any open YouTube tabs.
+
+> **Keep using the same folder, and do not remove the extension.** Favorites, memos and settings are stored in the browser for that installation. Removing the extension deletes them, and loading it from a different folder starts with empty data.
+
+For the Userscript, replace the installed script with the latest [`userscript/youtube-shorts-organizer.user.js`](./userscript/youtube-shorts-organizer.user.js).
+
 ---
 
 ## How to Use
